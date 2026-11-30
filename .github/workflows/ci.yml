@@ -12,7 +12,6 @@ on:             # yamllint disable-line rule:truthy
     branches:
       - master
       - dev
-      - gsoc26-persistent-scheduled-upgrades
       - "[0-9]+.[0-9]+"
 
 permissions:
