@@ -86,6 +86,14 @@ server {
     }
     {% endif %}
 
+    {% if openwisp2_nginx_status %}
+    location = /nginx_status {
+        stub_status;
+        allow 127.0.0.1;
+        deny all;
+    }
+    {% endif %}
+
     location /static/ {
         alias {{ openwisp2_path }}/static/;
         {% if nginx_gzip_static_available | default(false) %}
@@ -99,10 +107,6 @@ server {
     location /media/ {
         alias {{ openwisp2_path }}/media/;
     }
-
-    {% if openwisp2_nginx_extras %}
-    {{ openwisp2_nginx_extras | indent(4) }}
-    {% endif %}
 }
 
 server {
