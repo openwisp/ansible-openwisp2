@@ -10,9 +10,15 @@
     openwisp2_firmware_upgrader_version: "openwisp-firmware-upgrader @ https://github.com/openwisp/openwisp-firmware-upgrader/tarball/issues/380-scheduled-mass-upgrades"
     openwisp2_radius: true
     openwisp2_controller_subnet_division: true
+    openwisp2_controller_whois_geoip_account: "123456"
+    openwisp2_controller_whois_geoip_key: "test-geoip-key"
+    openwisp2_controller_estimated_location_enabled: true
     openwisp2_uwsgi_extra_conf: |
       single-interpreter=True
     openwisp2_usage_metric_collection: false
+    # Test nginx static compression modules
+    openwisp2_nginx_gzip_static: auto
+    openwisp2_nginx_brotli_static: auto
     openwisp2_extra_django_settings:
       ACCOUNT_RATE_LIMITS: false
     freeradius_eap_orgs:
@@ -42,3 +48,26 @@
 
   roles:
     - role: openwisp.openwisp2
+
+  post_tasks:
+    # Test deadsnakes signing key permissions.
+    - name: Test deadsnakes signing key permissions
+      when:
+        - ansible_distribution == 'Ubuntu'
+        - ansible_distribution_version == '22.04'
+      tags:
+        - molecule-idempotence-notest
+      block:
+        - name: Remove the deadsnakes repository
+          ansible.builtin.file:
+            path: /etc/apt/sources.list.d/openwisp-deadsnakes.list
+            state: absent
+
+        - name: Restrict deadsnakes signing key permissions
+          ansible.builtin.file:
+            path: /usr/share/keyrings/openwisp-deadsnakes.asc
+            mode: "0600"
+
+        - name: Reapply the role
+          ansible.builtin.include_role:
+            name: openwisp.openwisp2

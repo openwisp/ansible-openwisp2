@@ -31,11 +31,22 @@ take a look at `the default values of these variables
         openwisp2_monitoring_version: "openwisp-monitoring~=1.0.0"
         openwisp2_radius_version: "openwisp-radius~=1.0.0"
         openwisp2_django_version: "django~=3.2.13"
+        # Extra arguments passed to pip when reinstalling Python packages with --force-reinstall
+        # By default, packages are upgraded on each playbook run.
+        # Can be overridden, for example:
+        # openwisp2_pip_extra_args: "--upgrade --force-reinstall"
+        openwisp2_pip_extra_args: "--upgrade"
         # Setting this to true will enable subnet division feature of
         # openwisp-controller. Refer openwisp-controller documentation
         # for more information. https://github.com/openwisp/openwisp-controller#subnet-division-app
         # By default, it is set to false.
         openwisp2_controller_subnet_division: true
+        # MaxMind GeoIP API credentials enable WHOIS lookups and the daily cleanup task.
+        openwisp2_controller_whois_geoip_account: "YOUR_MAXMIND_ACCOUNT_ID"
+        openwisp2_controller_whois_geoip_key: "YOUR_MAXMIND_LICENSE_KEY"
+        # Enable estimated device location based on nearby access points.
+        # (Requires MaxMind GeoIP API credentials to be set)
+        openwisp2_controller_estimated_location_enabled: true
         # when openwisp2_radius_urls is set to false, the radius module
         # is setup but it's urls are not added, which means API and social
         # views cannot be used, this is helpful if you have an external
@@ -51,7 +62,7 @@ take a look at `the default values of these variables
         openwisp2_email_backend: "djcelery_email.backends.CeleryEmailBackend"
         # Email timeout in seconds used by Django for blocking operations
         # like connection attempts. For more info read the Django documentation,
-        # https://docs.djangoproject.com/en/4.2/ref/settings/#email-timeout.
+        # https://docs.djangoproject.com/en/5.2/ref/settings/#email-timeout.
         # Defaults to 10 seconds.
         openwisp2_email_timeout: 5
         # edit database settings only if you are not using sqlite
@@ -139,6 +150,12 @@ take a look at `the default values of these variables
         openwisp2_nginx_ipv6: false
         # nginx client_max_body_size setting
         openwisp2_nginx_client_max_body_size: 10M
+        # addresses or networks of proxies allowed to provide client addresses
+        # only add your load balancer or ingress addresses here
+        # hostnames are not supported
+        openwisp2_nginx_trusted_proxies:
+          - "192.0.2.10"
+          - "2001:db8::/32"
         # list of upstream servers for OpenWISP
         openwisp2_nginx_openwisp_server:
           - "localhost:8000"
@@ -162,6 +179,19 @@ take a look at `the default values of these variables
                 - "application/xml"
                 - "application/x-font-ttf"
                 - "font/opentype"
+        # Precompressed gzip files serving control
+        # - 'auto' (default): automatically enabled when nginx gzip_static module is detected
+        # - true: require nginx gzip_static module and fail if it is unavailable
+        # - false: explicitly disable even when module is available
+        openwisp2_nginx_gzip_static: auto
+        # Precompressed brotli files serving control
+        # - 'auto' (default): automatically enabled when nginx ngx_brotli module is detected
+        # - true: require nginx ngx_brotli module and fail if it is unavailable
+        # - false: explicitly disable even when module is available
+        # Note: brotli is not shipped with stock nginx. The role installs
+        # libnginx-mod-http-brotli-static when available. Debian 11 and
+        # Ubuntu 22.04 do not provide this package.
+        openwisp2_nginx_brotli_static: auto
         # nginx error log configuration
         openwisp2_nginx_access_log: "{{ openwisp2_path }}/log/nginx.access.log"
         openwisp2_nginx_error_log: "{{ openwisp2_path }}/log/nginx.error.log error"
@@ -222,7 +252,10 @@ take a look at `the default values of these variables
         openwisp2_redis_install: true
         openwisp2_redis_host: localhost
         openwisp2_redis_port: 6379
-        openwisp2_redis_cache_url: "redis://{{ openwisp2_redis_host }}:{{ openwisp2_redis_port }}/1"
+        # Cache uses database /0. Sessions use /1, so clearing the cache does
+        # not terminate active user sessions.
+        openwisp2_redis_cache_url: "redis://{{ openwisp2_redis_host }}:{{ openwisp2_redis_port }}/0"
+        openwisp2_redis_sessions_url: "redis://{{ openwisp2_redis_host }}:{{ openwisp2_redis_port }}/1"
         # the following options are required to configure influxdb which is used in openwisp-monitoring
         openwisp2_influxdb_install: true
         openwisp2_timeseries_database:

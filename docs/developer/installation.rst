@@ -3,6 +3,23 @@ Developer Installation Instructions
 
 .. include:: ../partials/developer-docs.rst
 
+The following diagram illustrates the role of the Ansible OpenWISP role
+within the OpenWISP architecture.
+
+.. figure:: ../images/architecture-v2-ansible-openwisp.png
+    :target: ../../_images/architecture-v2-ansible-openwisp.png
+    :align: center
+    :alt: OpenWISP Architecture: Ansible OpenWISP role
+
+    **OpenWISP Architecture: highlighted Ansible OpenWISP role**
+
+.. important::
+
+    For an enhanced viewing experience, open the image above in a new
+    browser tab.
+
+    Refer to :doc:`/general/architecture` for more information.
+
 .. contents:: **Table of Contents**:
     :depth: 2
     :local:
@@ -55,11 +72,13 @@ To do that, proceed with the following steps:
 
 **Step 1**: Clone ``ansible-openwisp2``
 
-Clone repository by:
+Fork the `ansible-openwisp2 repository
+<https://github.com/openwisp/ansible-openwisp2>`_ on GitHub, then clone
+your fork. Replace ``YOUR_GITHUB_USERNAME`` with your GitHub username:
 
 .. code-block:: shell
 
-    git clone https://github.com/<your_fork>/ansible-openwisp2.git openwisp.openwisp2
+    git clone git@github.com:YOUR_GITHUB_USERNAME/ansible-openwisp2.git openwisp.openwisp2
     cd openwisp.openwisp2
 
 **Step 2**: Install docker
@@ -82,6 +101,7 @@ linux debian/ubuntu systems):
 
 .. code-block:: shell
 
+    docker pull geerlingguy/docker-ubuntu2604-ansible:latest
     docker pull geerlingguy/docker-ubuntu2404-ansible:latest
     docker pull geerlingguy/docker-ubuntu2204-ansible:latest
     docker pull geerlingguy/docker-debian13-ansible:latest

@@ -43,5 +43,8 @@ Supported Operating Systems
 
 - Debian 12
 - Debian 11
+- Ubuntu 26 LTS
 - Ubuntu 24 LTS
-- Ubuntu 22 LTS
+- Ubuntu 22 LTS (uses Python 3.11 from the `deadsnakes PPA
+  <https://launchpad.net/~deadsnakes/+archive/ubuntu/ppa>`_ because Network
+  Topology requires Python 3.11)

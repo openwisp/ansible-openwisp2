@@ -197,7 +197,17 @@ CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": [("{{ openwisp2_redis_host }}", {{ openwisp2_redis_port }})],
+            "hosts": [
+                {
+                    "host": "{{ openwisp2_redis_host }}",
+                    "port": {{ openwisp2_redis_port }},
+                    "db": 2,
+                    # redis-py 8.0.0 changed the default timeout of socket
+                    # operations to 5 seconds, which breaks django-channels,
+                    # hence we need to explicitly remove the timeout.
+                    "socket_timeout": None,
+                },
+            ],
             "group_expiry": {{ openwisp2_daphne_websocket_timeout }},
         },
     },
@@ -340,6 +350,20 @@ CELERY_BEAT_SCHEDULE = {
 {% endif %}
 }
 
+{% if openwisp2_controller_whois_geoip_account and openwisp2_controller_whois_geoip_key %}
+OPENWISP_CONTROLLER_WHOIS_GEOIP_ACCOUNT = "{{ openwisp2_controller_whois_geoip_account }}"
+OPENWISP_CONTROLLER_WHOIS_GEOIP_KEY = "{{ openwisp2_controller_whois_geoip_key }}"
+OPENWISP_CONTROLLER_WHOIS_ENABLED = True
+OPENWISP_CONTROLLER_ESTIMATED_LOCATION_ENABLED = {{ openwisp2_controller_estimated_location_enabled }}
+
+CELERY_BEAT_SCHEDULE.update({
+    "cleanup_unreferenced_whois_records": {
+        "task": "openwisp_controller.config.whois.tasks.cleanup_unreferenced_whois_records",
+        "schedule": crontab(hour=2, minute=0),
+    },
+})
+{% endif %}
+
 {% if openwisp2_celery_task_routes_defaults %}
 CELERY_TASK_ROUTES = {
 {% if openwisp2_celery_network %}
@@ -372,11 +396,18 @@ CACHES = {
         "OPTIONS": {
             "CLIENT_CLASS": "django_redis.client.DefaultClient",
         },
-    }
+    },
+    "sessions": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": "{{ openwisp2_redis_sessions_url }}",
+        "OPTIONS": {
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
+        },
+    },
 }
 
 SESSION_ENGINE = "django.contrib.sessions.backends.cache"
-SESSION_CACHE_ALIAS = "default"
+SESSION_CACHE_ALIAS = "sessions"
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 
@@ -545,9 +576,6 @@ STORAGES = {
         "BACKEND": "openwisp_utils.storage.CompressStaticFilesStorage",
     },
 }
-# GZIP compression is handled by nginx
-BROTLI_STATIC_COMPRESSION = False
-GZIP_STATIC_COMPRESSION = False
 
 {% if openwisp2_sentry.get("dsn") %}
 RAVEN_CONFIG = {{ openwisp2_sentry | to_nice_json }}
