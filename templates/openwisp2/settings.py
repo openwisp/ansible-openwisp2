@@ -289,13 +289,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "openwisp_firmware_upgrader.tasks.check_pending_upgrades",
         "schedule": timedelta(minutes={{ openwisp2_firmware_upgrader_check_pending_period_minutes }}),
     },
+    # A fixed time avoids restarting a week-long countdown when Beat's state is cleared.
     "send_pending_upgrade_reminders": {
         "task": "openwisp_firmware_upgrader.tasks.send_pending_upgrade_reminders",
-        "schedule": timedelta(days={{ openwisp2_firmware_upgrader_reminder_scan_period_days }}),
-    },
-    "execute_scheduled_upgrades": {
-        "task": "openwisp_firmware_upgrader.tasks.execute_scheduled_upgrades",
-        "schedule": timedelta(seconds={{ openwisp2_firmware_upgrader_execute_scheduled_period_seconds }}),
+        "schedule": crontab(**{ {{ openwisp2_firmware_upgrader_reminder_scan_cron }} }),
     },
 {% endif %}
 {% if openwisp2_radius and openwisp2_radius_periodic_tasks %}
