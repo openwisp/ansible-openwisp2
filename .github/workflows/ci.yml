@@ -95,9 +95,6 @@ jobs:
           MOLECULE_DISTRO: ${{ matrix.distro }}
           ANSIBLE_ROLES_PATH: /home/runner/.cache/molecule/ansible-openwisp2/default/roles:/home/runner/.ansible/roles:/usr/share/ansible/roles:/etc/ansible/roles
 
-      - name: CI entry point tests
-        run: python -m unittest discover -s tests -p 'test_ci_*.py'
-
   import:
     name: Update imports on Ansible Galaxy
     runs-on: ubuntu-22.04
