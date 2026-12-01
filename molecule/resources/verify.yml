@@ -358,3 +358,46 @@
               - "'openwisp_firmware_upgrader.tasks.send_pending_upgrade_reminders' not in firmware_disabled_settings"
               - "'openwisp_firmware_upgrader.tasks.execute_scheduled_upgrades' not in firmware_disabled_settings"
             fail_msg: "Disabling firmware-upgrader periodic tasks must remove all three Beat entries."
+
+    # Test that both accounting sites discard partial counters before calling REST.
+    - name: Verify FreeRADIUS accounting guards
+      block:
+        - name: Locate rendered accounting sites
+          ansible.builtin.find:
+            paths:
+              - /etc/freeradius/sites-enabled
+              - /etc/freeradius/3.0/sites-enabled
+            patterns:
+              - openwisp_site
+              - openwisp_eap_openwisp_site
+            file_type: any
+          register: radius_site_paths
+          failed_when: radius_site_paths.matched != 2
+
+        # Read only preacct so verification output cannot expose the EAP site's REST token.
+        - name: Read rendered preacct blocks
+          ansible.builtin.command:
+            argv:
+              - sed
+              - -n
+              - '/^    preacct {/,/^    }/p'
+              - "{{ item }}"
+          loop: "{{ radius_site_paths.files | map(attribute='path') | list }}"
+          register: radius_accounting_sites
+          changed_when: false
+
+        - name: Assert each reconstructed counter requires its own Octets attribute
+          ansible.builtin.assert:
+            that:
+              - item.stdout is search(accounting_guards)
+            fail_msg: >-
+              {{ item.item }} must clear each reconstructed counter after acct_counters64
+              when its Octets attribute is absent, regardless of Gigawords.
+          vars:
+            accounting_guards: >-
+              (?x) acct_counters64\s+(?:\#[^\n]*\n\s*)*
+              if\s+\(!&Acct-Input-Octets\)\s+\{\s+update\s+request\s+\{\s+&Acct-Input-Octets64\s+!\*\s+ANY\s+\}\s+\}\s+
+              if\s+\(!&Acct-Output-Octets\)\s+\{\s+update\s+request\s+\{\s+&Acct-Output-Octets64\s+!\*\s+ANY\s+\}\s+\}
+          loop: "{{ radius_accounting_sites.results }}"
+          loop_control:
+            label: "{{ item.item }}"
