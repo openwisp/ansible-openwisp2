@@ -56,13 +56,13 @@ server {{ org.name }}_eap_openwisp_site {
         suffix
         files
         acct_counters64
-        # An absent counter must stay blank so OpenWISP keeps the last reported total.
-        if (!&Acct-Input-Octets && !&Acct-Input-Gigawords) {
+        # Gigawords alone is an incomplete total. Send a blank so OpenWISP keeps the last total.
+        if (!&Acct-Input-Octets) {
             update request {
                 &Acct-Input-Octets64 !* ANY
             }
         }
-        if (!&Acct-Output-Octets && !&Acct-Output-Gigawords) {
+        if (!&Acct-Output-Octets) {
             update request {
                 &Acct-Output-Octets64 !* ANY
             }
