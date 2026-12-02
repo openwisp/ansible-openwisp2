@@ -100,8 +100,12 @@ openwisp2_celery_firmware_upgrader_concurrency: 1
 openwisp2_celery_firmware_upgrader_autoscale:
 openwisp2_celery_firmware_upgrader_prefetch_multiplier: 1
 openwisp2_celery_firmware_upgrader_optimization: fair
-openwisp2_firmware_upgrader_check_pending_period_minutes: 10
-openwisp2_firmware_upgrader_reminder_scan_cron: "'minute': 0, 'hour': 2, 'day_of_week': 'sun'"
+# Interval in minutes between pending firmware upgrade checks.
+openwisp2_firmware_upgrader_check_pending_frequency: 10
+# Interval in minutes between pending firmware upgrade reminder checks.
+openwisp2_firmware_upgrader_reminder_frequency: 10080 # 7 days
+# Interval in minutes between checks for due scheduled firmware upgrades.
+openwisp2_firmware_upgrader_scheduled_upgrade_frequency: 1
 openwisp2_celery_monitoring: true
 openwisp2_celery_monitoring_concurrency: 2
 openwisp2_celery_monitoring_autoscale:
@@ -241,9 +245,9 @@ openwisp2_extra_supervisor_restart: []
 openwisp2_usage_metric_collection: true
 # allow disabling celery beat tasks if needed
 openwisp2_monitoring_periodic_tasks: true
+openwisp2_firmware_upgrader_periodic_tasks: true
 openwisp2_radius_periodic_tasks: true
 openwisp2_usage_metric_collection_periodic_tasks: true
-openwisp2_firmware_upgrader_periodic_tasks: true
 # point {{ inventory_name }} to localhost in /etc/hosts
 openwisp2_inventory_hostname_localhost: true
 # openwisp2_pip_extra_args controls extra pip arguments used when installing or

@@ -323,7 +323,6 @@
               - -c
               - |
                 from datetime import timedelta
-                from celery.schedules import crontab
                 from django.conf import settings
 
                 schedules = settings.CELERY_BEAT_SCHEDULE
@@ -333,6 +332,10 @@
                 }, "Beat must check pending firmware upgrades every ten minutes"
                 assert schedules["send_pending_upgrade_reminders"] == {
                     "task": "openwisp_firmware_upgrader.tasks.send_pending_upgrade_reminders",
-                    "schedule": crontab(minute=0, hour=2, day_of_week="sun"),
-                }, "Beat must scan for reminders on a fixed weekly schedule"
+                    "schedule": timedelta(days=7),
+                }, "Beat must check for pending upgrade reminders every seven days"
+                assert schedules["execute_scheduled_upgrades"] == {
+                    "task": "openwisp_firmware_upgrader.tasks.execute_scheduled_upgrades",
+                    "schedule": timedelta(minutes=1),
+                }, "Beat must launch due scheduled firmware upgrades every minute"
           changed_when: false
