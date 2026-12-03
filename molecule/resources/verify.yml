@@ -339,3 +339,21 @@
                     "schedule": timedelta(minutes=1),
                 }, "Beat must launch due scheduled firmware upgrades every minute"
           changed_when: false
+
+        - name: Render settings with firmware-upgrader periodic tasks disabled
+          ansible.builtin.set_fact:
+            firmware_disabled_settings: >-
+              {{ lookup('ansible.builtin.template', playbook_dir + '/../../templates/openwisp2/settings.py') }}
+          vars:
+            openwisp2_firmware_upgrader: true
+            openwisp2_firmware_upgrader_periodic_tasks: false
+            # Render in memory with a dummy secret, leaving deployed settings unchanged.
+            openwisp2_secret_key: test-disabled-firmware-schedule
+
+        - name: Assert disabled firmware-upgrader periodic tasks are absent
+          ansible.builtin.assert:
+            that:
+              - "'openwisp_firmware_upgrader.tasks.check_pending_upgrades' not in firmware_disabled_settings"
+              - "'openwisp_firmware_upgrader.tasks.send_pending_upgrade_reminders' not in firmware_disabled_settings"
+              - "'openwisp_firmware_upgrader.tasks.execute_scheduled_upgrades' not in firmware_disabled_settings"
+            fail_msg: "Disabling firmware-upgrader periodic tasks must remove all three Beat entries."
