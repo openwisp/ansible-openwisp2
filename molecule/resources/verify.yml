@@ -341,14 +341,15 @@
           changed_when: false
 
         - name: Render settings with firmware-upgrader periodic tasks disabled
+          # Lookup variables override included defaults without changing deployed settings.
           ansible.builtin.set_fact:
             firmware_disabled_settings: >-
-              {{ lookup('ansible.builtin.template', playbook_dir + '/../../templates/openwisp2/settings.py') }}
-          vars:
-            openwisp2_firmware_upgrader: true
-            openwisp2_firmware_upgrader_periodic_tasks: false
-            # Render in memory with a dummy secret, leaving deployed settings unchanged.
-            openwisp2_secret_key: test-disabled-firmware-schedule
+              {{ lookup('ansible.builtin.template', playbook_dir + '/../../templates/openwisp2/settings.py',
+                        template_vars={
+                          'openwisp2_firmware_upgrader': true,
+                          'openwisp2_firmware_upgrader_periodic_tasks': false,
+                          'openwisp2_secret_key': 'test-disabled-firmware-schedule'
+                        }) }}
 
         - name: Assert disabled firmware-upgrader periodic tasks are absent
           ansible.builtin.assert:
