@@ -324,8 +324,6 @@ take a look at `the default values of these variables
         # interval in minutes between pending firmware upgrade checks
         openwisp2_firmware_upgrader_check_pending_frequency: 10
         # interval in minutes between pending firmware upgrade reminder checks
-        # application reloads can reset this countdown when Beat state is recreated;
-        # repeated resets before the interval expires can postpone scans indefinitely
         openwisp2_firmware_upgrader_reminder_frequency: 10080 # 7 days
         # interval in minutes between checks for due scheduled firmware upgrades
         openwisp2_firmware_upgrader_scheduled_upgrade_frequency: 1
