@@ -85,25 +85,31 @@ class TestCiEntrypoint(unittest.TestCase):
             self.assertEqual(os.readlink(link), str(root / "deleted-checkout"))
 
     def test_full_entrypoint_runs_ci_tests(self):
-        with patch.object(sys, "argv", ["runtests"]):
-            with patch("subprocess.run") as run:
-                run.return_value.returncode = 0
-                with patch("subprocess.call", return_value=0):
-                    with self.assertRaises(SystemExit) as result:
-                        runpy.run_path("runtests", run_name="__main__")
-        self.assertEqual(result.exception.code, 0)
-        run.assert_called_once_with(
-            [
-                sys.executable,
-                "-m",
-                "unittest",
-                "discover",
-                "-s",
-                "tests",
-                "-p",
-                "test_ci_*.py",
-            ]
-        )
+        for arguments in ([], ["--scenario-name=default"], ["--scenario-name=local"]):
+            with self.subTest(arguments=arguments):
+                with patch.object(sys, "argv", ["runtests", *arguments]):
+                    with patch("subprocess.run") as run:
+                        run.return_value.returncode = 0
+                        with patch("subprocess.call", return_value=0) as call:
+                            with self.assertRaises(SystemExit) as result:
+                                runpy.run_path("runtests", run_name="__main__")
+                self.assertEqual(result.exception.code, 0)
+                run.assert_called_once_with(
+                    [
+                        sys.executable,
+                        "-m",
+                        "unittest",
+                        "discover",
+                        "-s",
+                        "tests",
+                        "-p",
+                        "test_ci_*.py",
+                    ]
+                )
+                self.assertEqual(
+                    call.call_args.args[0], ["molecule", "test", *arguments]
+                )
+                call.assert_called_once()
 
     def test_focused_ci_tests_do_not_run_molecule(self):
         with patch.object(sys, "argv", ["runtests", "--ci-tests"]):
