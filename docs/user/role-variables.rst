@@ -321,6 +321,12 @@ take a look at `the default values of these variables
         # fair mode is used in this case, which means
         # tasks will be equally distributed among workers
         openwisp2_celery_firmware_upgrader_optimization: fair
+        # interval in minutes between pending firmware upgrade checks
+        openwisp2_firmware_upgrader_check_pending_frequency: 10
+        # interval in minutes between pending firmware upgrade reminder checks
+        openwisp2_firmware_upgrader_reminder_frequency: 10080 # 7 days
+        # interval in minutes between checks for due scheduled firmware upgrades
+        openwisp2_firmware_upgrader_scheduled_upgrade_frequency: 1
         # whether the dedicated worker for the celery "monitoring" queue is enabled
         # must be turned on unless there's another server running a worker for this queue
         openwisp2_celery_monitoring: true
@@ -410,6 +416,7 @@ take a look at `the default values of these variables
         openwisp2_monitoring_periodic_tasks: true
         openwisp2_radius_periodic_tasks: true
         openwisp2_usage_metric_collection_periodic_tasks: true
+        openwisp2_firmware_upgrader_periodic_tasks: true
         # point {{ inventory_name }} to localhost in /etc/hosts
         openwisp2_inventory_hostname_localhost: true
         # this role provides a default configuration of freeradius
