@@ -150,6 +150,8 @@ take a look at `the default values of these variables
         openwisp2_nginx_ipv6: false
         # nginx client_max_body_size setting
         openwisp2_nginx_client_max_body_size: 10M
+        # expose /nginx_status to localhost only, on HTTPS (disabled by default)
+        openwisp2_nginx_status: false
         # addresses or networks of proxies allowed to provide client addresses
         # only add your load balancer or ingress addresses here
         # hostnames are not supported
