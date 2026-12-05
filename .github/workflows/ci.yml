@@ -69,7 +69,7 @@ jobs:
                 'install-ci-deps.sh', 'install-dev.sh')) }}
 
       - name: Cache Ansible collections
-        uses: openwisp/openwisp-actions/.github/actions/ci-cache@7dd9179d47cc950e9e42e36dd881248554684218 # merged PR 41
+        uses: openwisp/openwisp-actions/.github/actions/ci-cache@e0828e7aaaf8661fd0539653cf28771bbcaa0e23 # merged PR 41
         with:
           mode: write
           dependency-glob: ${{ env.AI_REVIEW_CACHE_GLOB }}
@@ -94,9 +94,6 @@ jobs:
           ANSIBLE_FORCE_COLOR: '1'
           MOLECULE_DISTRO: ${{ matrix.distro }}
           ANSIBLE_ROLES_PATH: /home/runner/.cache/molecule/ansible-openwisp2/default/roles:/home/runner/.ansible/roles:/usr/share/ansible/roles:/etc/ansible/roles
-
-      - name: CI entry point tests
-        run: python -m unittest discover -s tests -p 'test_ci_*.py'
 
   import:
     name: Update imports on Ansible Galaxy

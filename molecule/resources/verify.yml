@@ -392,3 +392,51 @@
           - "'proxy_set_header X-Forwarded-For $remote_addr;' in (nginx_site_config.content | b64decode)"
           - "'$proxy_add_x_forwarded_for' not in (nginx_site_config.content | b64decode)"
         fail_msg: "Nginx must not forward client-supplied X-Forwarded-For values to the websocket server."
+
+    # Verify the deployed firmware-upgrader Beat schedule.
+    - name: Test firmware-upgrader periodic tasks
+      block:
+        - name: Check firmware-upgrader task names and schedules
+          ansible.builtin.command:
+            argv:
+              - "{{ virtualenv_path }}/bin/python"
+              - /opt/openwisp2/manage.py
+              - shell
+              - -c
+              - |
+                from datetime import timedelta
+                from django.conf import settings
+
+                schedules = settings.CELERY_BEAT_SCHEDULE
+                assert schedules["check_pending_upgrades"] == {
+                    "task": "openwisp_firmware_upgrader.tasks.check_pending_upgrades",
+                    "schedule": timedelta(minutes=10),
+                }, "Beat must check pending firmware upgrades every ten minutes"
+                assert schedules["send_pending_upgrade_reminders"] == {
+                    "task": "openwisp_firmware_upgrader.tasks.send_pending_upgrade_reminders",
+                    "schedule": timedelta(days=7),
+                }, "Beat must check for pending upgrade reminders every seven days"
+                assert schedules["execute_scheduled_upgrades"] == {
+                    "task": "openwisp_firmware_upgrader.tasks.execute_scheduled_upgrades",
+                    "schedule": timedelta(minutes=1),
+                }, "Beat must launch due scheduled firmware upgrades every minute"
+          changed_when: false
+
+        - name: Render settings with firmware-upgrader periodic tasks disabled
+          # Lookup variables override included defaults without changing deployed settings.
+          ansible.builtin.set_fact:
+            firmware_disabled_settings: >-
+              {{ lookup('ansible.builtin.template', playbook_dir + '/../../templates/openwisp2/settings.py',
+                        template_vars={
+                          'openwisp2_firmware_upgrader': true,
+                          'openwisp2_firmware_upgrader_periodic_tasks': false,
+                          'openwisp2_secret_key': 'test-disabled-firmware-schedule'
+                        }) }}
+
+        - name: Assert disabled firmware-upgrader periodic tasks are absent
+          ansible.builtin.assert:
+            that:
+              - "'openwisp_firmware_upgrader.tasks.check_pending_upgrades' not in firmware_disabled_settings"
+              - "'openwisp_firmware_upgrader.tasks.send_pending_upgrade_reminders' not in firmware_disabled_settings"
+              - "'openwisp_firmware_upgrader.tasks.execute_scheduled_upgrades' not in firmware_disabled_settings"
+            fail_msg: "Disabling firmware-upgrader periodic tasks must remove all three Beat entries."
