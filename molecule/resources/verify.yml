@@ -304,6 +304,57 @@
                 'openwisp2_nginx_trusted_proxies entries must be IP addresses
                 or networks.' in ansible_failed_result.msg
 
+    # Test openwisp2_nginx_status is disabled by default and loopback-only when enabled.
+    - name: Test Nginx status toggle
+      block:
+        - name: Assert no Nginx status location exists by default
+          ansible.builtin.assert:
+            that:
+              - "'location = /nginx_status {' not in (nginx_site_config.content | b64decode)"
+
+        - name: Enable Nginx status for verification
+          ansible.builtin.set_fact:
+            openwisp2_nginx_status: true
+
+        - name: Render Nginx site with status enabled
+          ansible.builtin.template:
+            src: "{{ playbook_dir }}/../../templates/nginx/site-conf.j2"
+            dest: "/etc/nginx/sites-available/{{ inventory_hostname }}"
+            mode: "0644"
+
+        - name: Validate Nginx syntax with status enabled
+          ansible.builtin.command: nginx -t
+          changed_when: false
+
+        - name: Read Nginx site with status enabled
+          ansible.builtin.slurp:
+            src: "/etc/nginx/sites-enabled/{{ inventory_hostname }}"
+          register: nginx_status_site_config
+
+        - name: Assert Nginx status is served only to loopback over HTTPS
+          ansible.builtin.assert:
+            that:
+              - "(nginx_status_site_config.content | b64decode).count('location = /nginx_status {') == 1"
+              - "(nginx_status_site_config.content | b64decode).split('listen 80;')[0].count('location = /nginx_status {') == 1"
+              - "'stub_status;' in (nginx_status_site_config.content | b64decode)"
+              - "'allow 127.0.0.1;' in (nginx_status_site_config.content | b64decode)"
+              - "'deny all;' in (nginx_status_site_config.content | b64decode)"
+            fail_msg: "Nginx status must be HTTPS-only and allow localhost only."
+      always:
+        - name: Reset Nginx status toggle
+          ansible.builtin.set_fact:
+            openwisp2_nginx_status: false
+
+        - name: Restore original Nginx site configuration
+          ansible.builtin.copy:
+            content: "{{ nginx_site_config.content | b64decode }}"
+            dest: "/etc/nginx/sites-available/{{ inventory_hostname }}"
+            mode: "0644"
+
+        - name: Verify original Nginx site is valid
+          ansible.builtin.command: nginx -t
+          changed_when: false
+
     - name: Assert nginx sends the connection address to the websocket server
       ansible.builtin.assert:
         that:
