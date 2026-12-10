@@ -87,7 +87,7 @@
         - name: Put a link to the probe at the Django log path
           ansible.builtin.file:
             src: /root/openwisp2-log-probe
-            dest: /opt/openwisp2/log/openwisp2.log
+            dest: "{{ openwisp2_path }}/log/openwisp2.log"
             state: link
             force: true
 
