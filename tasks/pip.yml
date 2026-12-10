@@ -233,6 +233,22 @@
   tags:
     - molecule-idempotence-notest
 
+- name: Install openwisp webshell and its dependencies
+  when: openwisp2_webshell
+  ansible.builtin.pip:
+    name: "{{ openwisp2_webshell_version }}"
+    state: latest
+    virtualenv: "{{ virtualenv_path }}"
+    virtualenv_python: "{{ openwisp2_python }}"
+    extra_args: "{{ openwisp2_pip_extra_args }}"
+  notify: Reload application
+  retries: 5
+  delay: 10
+  register: result
+  until: result is success
+  tags:
+    - molecule-idempotence-notest
+
 - name: Install django
   ansible.builtin.pip:
     name: "{{ openwisp2_django_version }}"

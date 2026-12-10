@@ -37,6 +37,12 @@ from openwisp_firmware_upgrader.routing import get_routes as get_upgrader_routes
 routes.extend(get_upgrader_routes())
 {% endif %}
 
+{% if openwisp2_webshell %}
+from openwisp_webshell.channels.routing import get_routes as get_webshell_routes
+
+routes.extend(get_webshell_routes())
+{% endif %}
+
 {% for extra_routes in openwisp2_websocket_extra_routes %}
 routes.extend({{extra_routes}})
 {% endfor %}
