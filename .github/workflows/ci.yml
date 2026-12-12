@@ -42,14 +42,14 @@ jobs:
             review_default: true # Used by on-demand AI reviews
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
 
       - name: Set up Python 3.12
         id: python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -69,7 +69,7 @@ jobs:
                 'install-ci-deps.sh', 'install-dev.sh')) }}
 
       - name: Cache Ansible collections
-        uses: openwisp/openwisp-actions/.github/actions/ci-cache@7dd9179d47cc950e9e42e36dd881248554684218 # merged PR 41
+        uses: openwisp/openwisp-actions/.github/actions/ci-cache@e0828e7aaaf8661fd0539653cf28771bbcaa0e23 # merged PR 41
         with:
           mode: write
           dependency-glob: ${{ env.AI_REVIEW_CACHE_GLOB }}
@@ -95,9 +95,6 @@ jobs:
           MOLECULE_DISTRO: ${{ matrix.distro }}
           ANSIBLE_ROLES_PATH: /home/runner/.cache/molecule/ansible-openwisp2/default/roles:/home/runner/.ansible/roles:/usr/share/ansible/roles:/etc/ansible/roles
 
-      - name: CI entry point tests
-        run: python -m unittest discover -s tests -p 'test_ci_*.py'
-
   import:
     name: Update imports on Ansible Galaxy
     runs-on: ubuntu-22.04
@@ -108,7 +105,7 @@ jobs:
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
     steps:
       - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 

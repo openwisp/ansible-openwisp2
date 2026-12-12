@@ -39,4 +39,25 @@ def main():
 
 
 if __name__ == "__main__":
+    # Runner tests call main directly to avoid recursively starting themselves.
+    if sys.argv[1:] in (
+        [],
+        ["--scenario-name=default"],
+        ["--scenario-name=local"],
+        ["--ci-tests"],
+    ):
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "unittest",
+                "discover",
+                "-s",
+                "tests",
+                "-p",
+                "test_ci_*.py",
+            ]
+        )
+        if result.returncode or sys.argv[1:] == ["--ci-tests"]:
+            sys.exit(result.returncode)
     sys.exit(main())

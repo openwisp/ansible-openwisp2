@@ -1,12 +1,16 @@
 """Test the restricted Molecule entry point without starting containers."""
 
 import os
+import runpy
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
+MAIN = "import runpy, sys; sys.exit(runpy.run_path('runtests')['main']())"
 
 
 class TestCiEntrypoint(unittest.TestCase):
@@ -17,7 +21,7 @@ class TestCiEntrypoint(unittest.TestCase):
             command.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\nexit "$STATUS"\n')
             command.chmod(0o755)
             result = subprocess.run(
-                [str(ROOT / "runtests"), *arguments],
+                [sys.executable, "-c", MAIN, *arguments],
                 cwd=ROOT,
                 env={
                     **os.environ,
@@ -66,7 +70,7 @@ class TestCiEntrypoint(unittest.TestCase):
             )
             fake.chmod(0o755)
             result = subprocess.run(
-                [str(ROOT / "runtests")],
+                [sys.executable, "-c", MAIN],
                 cwd=ROOT,
                 env={
                     **os.environ,
@@ -79,3 +83,51 @@ class TestCiEntrypoint(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(os.readlink(link), str(root / "deleted-checkout"))
+
+    def test_full_entrypoint_runs_ci_tests(self):
+        for arguments in ([], ["--scenario-name=default"], ["--scenario-name=local"]):
+            with self.subTest(arguments=arguments):
+                with patch.object(sys, "argv", ["runtests", *arguments]):
+                    with patch("subprocess.run") as run:
+                        run.return_value.returncode = 0
+                        with patch("subprocess.call", return_value=0) as call:
+                            with self.assertRaises(SystemExit) as result:
+                                runpy.run_path("runtests", run_name="__main__")
+                self.assertEqual(result.exception.code, 0)
+                run.assert_called_once_with(
+                    [
+                        sys.executable,
+                        "-m",
+                        "unittest",
+                        "discover",
+                        "-s",
+                        "tests",
+                        "-p",
+                        "test_ci_*.py",
+                    ]
+                )
+                self.assertEqual(
+                    call.call_args.args[0], ["molecule", "test", *arguments]
+                )
+                call.assert_called_once()
+
+    def test_focused_ci_tests_do_not_run_molecule(self):
+        with patch.object(sys, "argv", ["runtests", "--ci-tests"]):
+            with patch("subprocess.run") as run:
+                run.return_value.returncode = 0
+                with patch("subprocess.call") as call:
+                    with self.assertRaises(SystemExit) as result:
+                        runpy.run_path("runtests", run_name="__main__")
+        self.assertEqual(result.exception.code, 0)
+        run.assert_called_once()
+        call.assert_not_called()
+
+    def test_failing_ci_tests_stop_molecule(self):
+        with patch.object(sys, "argv", ["runtests"]):
+            with patch("subprocess.run") as run:
+                run.return_value.returncode = 1
+                with patch("subprocess.call") as call:
+                    with self.assertRaises(SystemExit) as result:
+                        runpy.run_path("runtests", run_name="__main__")
+        self.assertEqual(result.exception.code, 1)
+        call.assert_not_called()
