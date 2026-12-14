@@ -15,6 +15,9 @@
     openwisp2_uwsgi_extra_conf: |
       single-interpreter=True
     openwisp2_usage_metric_collection: false
+    # TODO: Remove this override before merging. Install the Web Shell package
+    # from its development branch until it is available from the default source.
+    openwisp2_webshell_version: "openwisp-webshell @ https://github.com/openwisp/openwisp-webshell/archive/refs/heads/issues/1-initial-webshell.tar.gz"
     # Test nginx static compression modules
     openwisp2_nginx_gzip_static: auto
     openwisp2_nginx_brotli_static: auto
