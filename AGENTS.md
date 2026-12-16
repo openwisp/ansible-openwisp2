@@ -55,7 +55,7 @@ If instructions conflict, repository config and CI workflows win first, docs nex
 
 - Add or update Molecule or role tests for every role behavior change.
 - Group related test tasks in a clearly named block and precede it with a concise comment identifying the variable or behavior under test.
-- Use targeted checks while iterating, then run the documented full QA/test command before considering the change complete.
+- For behavior changes, run the documented full QA/test command at least once on the current branch before opening a pull request. After it passes, focused checks and QA are sufficient for subsequent changes, including during pull request review. Do not rerun the full suite locally for each iteration; require it in CI for the latest pull request changes.
 - Use `./runtests` for Molecule tests. Enforce an explicit allowlist of reviewed, safe flags and reject unsupported arguments: runner options can execute code outside the selected scenario.
 - Keep helpers and classes used by only one test method inside that method. Promote them to class or module scope only when genuinely reused.
 
