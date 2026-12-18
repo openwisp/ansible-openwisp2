@@ -190,3 +190,8 @@ a short summary of how to configure it:
 
 When the playbook is done running, you can log in to the OpenWISP admin at
 https://openwisp2.mydomain.com/admin using your administrator credentials.
+
+Installing Web Shell does not enable access for organizations by default.
+An organization administrator can enable it in the organization's admin
+page. See :ref:`webshell_managing_access` for the access requirements and
+deployment-wide settings.
