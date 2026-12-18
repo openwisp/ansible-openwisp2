@@ -19,6 +19,7 @@ take a look at `the default values of these variables
         openwisp2_network_topology: false
         openwisp2_firmware_upgrader: false
         openwisp2_monitoring: true
+        openwisp2_webshell: true
         # you may replace the values of these variables with any value or URL
         # supported by pip (the python package installer)
         # use these to install forks, branches or development versions

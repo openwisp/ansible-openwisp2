@@ -161,3 +161,37 @@ When the playbook is done running, if you got no errors you can login at:
 **Note:** for more information regarding radius configuration options,
 look for the word “radius” in the :doc:`role-variables` section of this
 document.
+
+Enabling the Web Shell Module
+-----------------------------
+
+The Web Shell module is enabled by default. To disable it, set
+``openwisp2_webshell`` to ``false`` in your ``playbook.yml`` file. Here's
+a short summary of how to configure it:
+
+**Step 1**: :ref:`Install ansible <ansible_install>`
+
+**Step 2**: :ref:`Install this role <ansible_install_role>`
+
+**Step 3**: :ref:`Create inventory file <ansible_create_inventory_file>`
+
+**Step 4**: Create a playbook file with following contents:
+
+.. code-block:: yaml
+
+    - hosts: openwisp2
+      become: "{{ become | default('yes') }}"
+      roles:
+        - openwisp.openwisp2
+      vars:
+        openwisp2_webshell: true
+
+**Step 5**: :ref:`Run the playbook <ansible_run_playbook>`
+
+When the playbook is done running, you can log in to the OpenWISP admin at
+https://openwisp2.mydomain.com/admin using your administrator credentials.
+
+Installing Web Shell does not enable access for organizations by default.
+An organization administrator can enable it in the organization's admin
+page. See :ref:`webshell_managing_access` for the access requirements and
+deployment-wide settings.

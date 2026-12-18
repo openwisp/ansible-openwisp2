@@ -80,6 +80,10 @@ INSTALLED_APPS = [
     # admin
     "django.contrib.admin",
     "django.forms",
+{% if openwisp2_webshell %}
+    # Web Shell extends the device admin after admin autodiscovery.
+    "openwisp_webshell",
+{% endif %}
     # other dependencies
     "sortedm2m",
     "reversion",

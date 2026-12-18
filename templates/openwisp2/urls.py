@@ -37,6 +37,9 @@ urlpatterns = [
     {% if openwisp2_radius and openwisp2_radius_urls %}
     path("", include("openwisp_radius.urls")),
     {% endif %}
+    {% if openwisp2_webshell %}
+    path("", include("openwisp_webshell.urls")),
+    {% endif %}
     {% for extra_url in openwisp2_extra_urls %}
     {{extra_url}},
     {% endfor %}
