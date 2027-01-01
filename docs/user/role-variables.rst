@@ -526,8 +526,9 @@ When ``openwisp2_nginx_status`` is enabled, a collector running on the
 OpenWISP host can access ``/nginx_status`` over HTTPS using the
 OpenWISP hostname and the IPv4 loopback address.
 
-For example, replace ``openwisp.example.org`` with the hostname covered
-by your server certificate:
+For example, replace ``openwisp.example.org`` with a hostname configured in
+NGINX (the ``inventory_hostname`` or an entry in
+``openwisp2_allowed_hosts``) and covered by your server certificate:
 
 .. code-block:: bash
 
