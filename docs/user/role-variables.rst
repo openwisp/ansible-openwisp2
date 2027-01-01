@@ -532,13 +532,13 @@ NGINX (the ``inventory_hostname`` or an entry in
 
 .. code-block:: bash
 
-    curl --resolve openwisp.example.org:443:127.0.0.1 \
+    curl --noproxy '*' --resolve openwisp.example.org:443:127.0.0.1 \
         https://openwisp.example.org/nginx_status
 
-This keeps the hostname for TLS verification and selects the correct
-NGINX virtual host while connecting directly to loopback. If the
-certificate is issued by a private CA, configure the collector to trust
-that CA (for curl, use ``--cacert /path/to/ca.pem``).
+This bypasses configured proxies, keeps the hostname for TLS verification,
+and selects the correct NGINX virtual host while connecting directly to
+loopback. If the certificate is issued by a private CA, configure the
+collector to trust that CA (for curl, use ``--cacert /path/to/ca.pem``).
 
 The endpoint returns status counters similar to the following:
 
