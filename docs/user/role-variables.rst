@@ -518,3 +518,32 @@ take a look at `the default values of these variables
     encouraged to adjust these settings to match the scale of their
     project. The same applies to the concurrency and auto-scaling settings
     for Celery workers.
+
+Accessing the NGINX status endpoint
+-----------------------------------
+
+When ``openwisp2_nginx_status`` is enabled, a collector running on the
+OpenWISP host can access ``/nginx_status`` over HTTPS using the
+OpenWISP hostname and the IPv4 loopback address.
+
+For example, replace ``openwisp.example.org`` with the hostname covered
+by your server certificate:
+
+.. code-block:: bash
+
+    curl --resolve openwisp.example.org:443:127.0.0.1 \
+        https://openwisp.example.org/nginx_status
+
+This keeps the hostname for TLS verification and selects the correct
+NGINX virtual host while connecting directly to loopback. If the
+certificate is issued by a private CA, configure the collector to trust
+that CA (for curl, use ``--cacert /path/to/ca.pem``).
+
+The endpoint returns status counters similar to the following:
+
+.. code-block:: text
+
+    Active connections: 1
+    server accepts handled requests
+     1 1 1
+    Reading: 0 Writing: 1 Waiting: 0
